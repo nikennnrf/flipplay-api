@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Custom action di luar CRUD standar: mengubah relasi (pivot media_user)
  * antara pengguna dan media.
+ *
+ * Modul 5: semua route di sini protected (auth:api). Melihat koleksi boleh untuk
+ * semua yang sudah login, tetapi mengubah koleksi hanya boleh untuk pemiliknya (403).
  */
 class CollectionController extends Controller
 {
@@ -33,6 +36,10 @@ class CollectionController extends Controller
      */
     public function store(AddToCollectionRequest $request, User $user): JsonResponse
     {
+        if ($denied = $this->denyIfNotSelf($user)) {
+            return $denied;
+        }
+
         $mediaId = (int) $request->validated('media_id');
 
         return DB::transaction(function () use ($user, $mediaId) {
@@ -65,6 +72,10 @@ class CollectionController extends Controller
      */
     public function update(UpdateCollectionItemRequest $request, User $user, Media $media): JsonResponse
     {
+        if ($denied = $this->denyIfNotSelf($user)) {
+            return $denied;
+        }
+
         if (! $user->hasInCollection($media->id)) {
             return $this->notInCollection($media);
         }
@@ -83,6 +94,10 @@ class CollectionController extends Controller
      */
     public function destroy(User $user, Media $media): JsonResponse
     {
+        if ($denied = $this->denyIfNotSelf($user)) {
+            return $denied;
+        }
+
         if (! $user->hasInCollection($media->id)) {
             return $this->notInCollection($media);
         }
@@ -92,6 +107,18 @@ class CollectionController extends Controller
         return response()->json([
             'message' => "Media '{$media->title}' berhasil dihapus dari koleksi {$user->name}.",
         ]);
+    }
+
+    /** 403 jika yang login mencoba mengubah koleksi milik orang lain. */
+    private function denyIfNotSelf(User $user): ?JsonResponse
+    {
+        if ($user->id !== (int) auth('api')->id()) {
+            return response()->json([
+                'message' => 'Anda hanya dapat mengubah koleksi milik sendiri.',
+            ], 403);
+        }
+
+        return null;
     }
 
     private function notInCollection(Media $media): JsonResponse

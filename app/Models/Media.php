@@ -6,11 +6,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Lanjutan class Media dari Modul 3. Sekarang menjadi Model Eloquent
  * yang tersimpan di tabel `media`. Anime/Movie dibedakan lewat kolom `type`.
+ *
+ * Modul 5: creator_id (pemilik konten) dan thumbnail_path sengaja tidak ada di
+ * $fillable. Keduanya diisi oleh StudioMediaController, bukan dari input request.
  */
 class Media extends Model
 {
@@ -46,6 +50,7 @@ class Media extends Model
             'score' => 'float',
             'episodes' => 'integer',
             'duration' => 'integer',
+            'creator_id' => 'integer',
         ];
     }
 
@@ -57,6 +62,12 @@ class Media extends Model
         return $this->belongsToMany(User::class, 'media_user')
             ->withPivot('is_watched')
             ->withTimestamps();
+    }
+
+    /** Creator pemilik konten ini (kebalikan dari User::createdMedia). */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     // ===== Accessor & Mutator =====
@@ -71,6 +82,12 @@ class Media extends Model
     protected function totalWatchMinutes(): Attribute
     {
         return Attribute::get(fn () => $this->duration * $this->episodes);
+    }
+
+    /** Accessor: URL publik thumbnail ($media->thumbnail_url), null jika belum ada. */
+    protected function thumbnailUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->thumbnail_path ? asset('storage/' . $this->thumbnail_path) : null);
     }
 
     // ===== Query Scope =====

@@ -7,7 +7,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Validasi untuk PATCH /api/media/{media}.
+ * Validasi untuk PATCH /api/studio/media/{media}.
+ * Untuk mengganti thumbnail lewat form-data: kirim POST dengan field _method=PATCH.
  * Memakai "sometimes" agar field yang tidak dikirim tidak dianggap error.
  */
 class UpdateMediaRequest extends FormRequest
@@ -30,6 +31,7 @@ class UpdateMediaRequest extends FormRequest
             'episodes' => ['sometimes', 'integer', 'min:1'],
             'duration' => ['sometimes', 'required', 'integer', 'min:1', 'max:600'],
             'synopsis' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'thumbnail' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 

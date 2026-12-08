@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreMediaRequest;
-use App\Http\Requests\UpdateMediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * CRUD standar untuk entitas Media.
+ * Katalog media yang bisa dilihat siapa saja (public route).
+ * Sejak Modul 5, tambah/ubah/hapus media pindah ke Creator Studio (StudioMediaController).
  */
 class MediaController extends Controller
 {
@@ -24,6 +22,7 @@ class MediaController extends Controller
         $perPage = min(max($request->integer('per_page', 10), 1), 50);
 
         $media = Media::query()
+            ->with('creator')
             ->search($request->query('search'))
             ->ofType($request->query('type'))
             ->hasGenre($request->query('genre'))
@@ -36,51 +35,13 @@ class MediaController extends Controller
     }
 
     /**
-     * POST /api/media
-     */
-    public function store(StoreMediaRequest $request): JsonResponse
-    {
-        $media = Media::create($request->validated());
-
-        return (new MediaResource($media))
-            ->additional(['message' => 'Media berhasil ditambahkan.'])
-            ->response()
-            ->setStatusCode(201);
-    }
-
-    /**
      * GET /api/media/{media}
-     * Detail media beserta pengguna yang memasukkannya ke koleksi.
+     * Detail media beserta creator dan pengguna yang mengoleksinya.
      */
     public function show(Media $media): MediaResource
     {
-        $media->load('users')->loadCount('users');
+        $media->load(['creator', 'users'])->loadCount('users');
 
         return new MediaResource($media);
-    }
-
-    /**
-     * PATCH /api/media/{media}
-     */
-    public function update(UpdateMediaRequest $request, Media $media): MediaResource
-    {
-        $media->update($request->validated());
-
-        return (new MediaResource($media->fresh()))
-            ->additional(['message' => 'Media berhasil diperbarui.']);
-    }
-
-    /**
-     * DELETE /api/media/{media}
-     * Baris pivot ikut terhapus karena foreign key memakai cascadeOnDelete().
-     */
-    public function destroy(Media $media): JsonResponse
-    {
-        $title = $media->title;
-        $media->delete();
-
-        return response()->json([
-            'message' => "Media '{$title}' berhasil dihapus.",
-        ]);
     }
 }

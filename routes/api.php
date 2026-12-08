@@ -1,29 +1,67 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\StudioMediaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Semua route di file ini otomatis berawalan /api (diatur di bootstrap/app.php).
+| Semua route di file ini otomatis berawalan /api.
 | Cek daftar lengkap dengan: php artisan route:list --path=api
+|
+| Alamat akhir = /api + prefix group + alamat route.
 */
 
-// CRUD standar Media: index, store, show, update, destroy
-// parameters(): nama parameter route dibuat {media} agar cocok dengan Route Model Binding Media $media
-Route::apiResource('media', MediaController::class)->parameters(['media' => 'media']);
+// ================================================================
+// PUBLIC ROUTE: bisa diakses tanpa token
+// ================================================================
+Route::prefix('auth')->controller(AuthController::class)->group(function () {
+    Route::post('register', 'register');
+    Route::post('login', 'login');
+});
 
-// Data pengguna (hanya baca)
-Route::apiResource('users', UserController::class)->only(['index', 'show']);
+// Katalog media boleh dilihat siapa saja (hanya baca)
+Route::apiResource('media', MediaController::class)
+    ->only(['index', 'show'])
+    ->parameters(['media' => 'media']);
 
-// Custom action: koleksi media milik pengguna (mengubah pivot media_user)
-Route::prefix('users/{user}/collection')
-    ->controller(CollectionController::class)
-    ->name('users.collection.')
-    ->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::post('/', 'store')->name('store');
-        Route::patch('{media}', 'update')->name('update');
-        Route::delete('{media}', 'destroy')->name('destroy');
+// ================================================================
+// PROTECTED ROUTE: wajib login (token JWT di header Authorization)
+// Tanpa token / token tidak valid / token sudah logout -> 401
+// ================================================================
+Route::middleware('auth:api')->group(function () {
+
+    // Profil & logout
+    Route::prefix('auth')->controller(AuthController::class)->group(function () {
+        Route::get('me', 'me');
+        Route::post('logout', 'logout');
     });
+
+    // Data pengguna (role user maupun creator)
+    Route::apiResource('users', UserController::class)->only(['index', 'show']);
+
+    // Koleksi media pengguna (custom action Modul 4)
+    Route::prefix('users/{user}/collection')
+        ->controller(CollectionController::class)
+        ->name('users.collection.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::patch('{media}', 'update')->name('update');
+            Route::delete('{media}', 'destroy')->name('destroy');
+        });
+
+    // ============================================================
+    // CREATOR STUDIO: hanya role creator. Role lain -> 403
+    // Urutan wajib: auth:api dulu (siapa?), baru role (boleh?)
+    // ============================================================
+    Route::middleware('role:creator')
+        ->prefix('studio')
+        ->name('studio.')
+        ->group(function () {
+            Route::apiResource('media', StudioMediaController::class)
+                ->parameters(['media' => 'media']);
+        });
+});

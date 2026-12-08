@@ -24,6 +24,16 @@ class MediaResource extends JsonResource
             'total_watch_minutes' => $this->total_watch_minutes,   // dari accessor
             'synopsis' => $this->synopsis,
 
+            // File upload (Modul 5)
+            'thumbnail_path' => $this->thumbnail_path,
+            'thumbnail_url' => $this->thumbnail_url,      // dari accessor, bisa dibuka di browser
+
+            // Creator pemilik konten, hanya jika relasi creator di-load
+            'creator' => $this->whenLoaded('creator', fn () => $this->creator ? [
+                'id' => $this->creator->id,
+                'name' => $this->creator->name,
+            ] : null),
+
             // Hanya muncul jika dihitung dengan withCount('users')
             'collected_count' => $this->whenCounted('users'),
 
