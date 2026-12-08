@@ -10,9 +10,9 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $ega = User::create([
-            'name' => 'Ega',
-            'email' => 'ega@flipplay.test',
+        $niken = User::create([
+            'name' => 'Niken',
+            'email' => 'niken@flipplay.test',
             'plan' => 'Free',
             'password' => 'password',
         ]);
@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
         // Koleksi awal (sama seperti simulasi Modul 3)
         $byTitle = fn (string $title) => Media::where('title', $title)->value('id');
 
-        $ega->media()->attach([
+        $niken->media()->attach([
             $byTitle('Sousou no Frieren') => ['is_watched' => false],
             $byTitle('Your Name.') => ['is_watched' => true],
             $byTitle('Bocchi the Rock!') => ['is_watched' => true],

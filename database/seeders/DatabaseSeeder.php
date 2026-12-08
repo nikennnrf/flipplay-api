@@ -8,12 +8,14 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Jalankan dengan: php artisan migrate:fresh --seed
+     * Urutan ID user: 1 Ega, 2 Dina (role user), 3 FlipPlay Studio, 4 Studio Kedua (role creator).
      */
     public function run(): void
     {
         $this->call([
-            MediaSeeder::class,   // media dulu, karena koleksi user butuh ID media
-            UserSeeder::class,
+            MediaSeeder::class,     // 12 media katalog
+            UserSeeder::class,      // Ega & Dina + koleksinya
+            CreatorSeeder::class,   // akun creator + kepemilikan media
         ]);
     }
 }

@@ -7,7 +7,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Validasi untuk POST /api/media.
+ * Validasi untuk POST /api/studio/media (Creator Studio).
+ * Dikirim sebagai form-data supaya bisa membawa file thumbnail.
  */
 class StoreMediaRequest extends FormRequest
 {
@@ -28,6 +29,9 @@ class StoreMediaRequest extends FormRequest
             'episodes' => ['sometimes', 'integer', 'min:1'],
             'duration' => ['required', 'integer', 'min:1', 'max:600'],
             'synopsis' => ['nullable', 'string', 'max:1000'],
+
+            // File upload: opsional, harus gambar jpg/jpeg/png/webp, maksimal 2 MB (2048 KB)
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 
@@ -48,6 +52,9 @@ class StoreMediaRequest extends FormRequest
             'episodes.min' => 'Jumlah episode minimal 1.',
             'duration.required' => 'Durasi (menit) wajib diisi.',
             'duration.min' => 'Durasi minimal 1 menit.',
+            'thumbnail.image' => 'Thumbnail harus berupa file gambar.',
+            'thumbnail.mimes' => 'Thumbnail harus berformat jpg, jpeg, png, atau webp.',
+            'thumbnail.max' => 'Ukuran thumbnail maksimal 2 MB.',
         ];
     }
 }

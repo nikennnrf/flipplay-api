@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\CheckRole;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,16 +17,32 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Nama pendek middleware role: ->middleware('role:creator')
+        $middleware->alias([
+            'role' => CheckRole::class,
+        ]);
+
+        // API tidak punya halaman login, jadi request tanpa token tidak di-redirect
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Semua error di /api/* selalu dikirim sebagai JSON
-        // (termasuk error validasi 422), walau Postman tidak mengirim header Accept.
+        // Semua error di /api/* selalu JSON (422 validasi, 401 belum login, dst.)
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request, Throwable $e) => $request->is('api/*') || $request->expectsJson()
         );
 
-        // Pesan 404 yang jelas saat Route Model Binding tidak menemukan data
+        // 401: belum login, token tidak valid, kedaluwarsa, atau sudah logout
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Unauthenticated. Silakan login dan kirim token Bearer yang valid.',
+                ], 401);
+            }
+
+            return null;
+        });
+
+        // 404 dengan pesan yang jelas saat Route Model Binding tidak menemukan data
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
             if (! $request->is('api/*')) {
                 return null;
