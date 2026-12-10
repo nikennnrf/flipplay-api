@@ -7,6 +7,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 
 /**
  * Autentikasi JWT: register, login, me, logout.
@@ -33,7 +34,7 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
-        $token = auth('api')->attempt($request->validated());
+        $token = $this->guard()->attempt($request->validated());
 
         if (! $token) {
             return response()->json([
@@ -43,10 +44,10 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Login berhasil.',
-            'data' => new UserResource(auth('api')->user()),
+            'data' => new UserResource($this->guard()->user()),
             'token' => $token,
             'token_type' => 'bearer',
-            'expires_in' => auth('api')->factory()->getTTL() * 60,   // detik
+            'expires_in' => $this->guard()->getTTL() * 60,   // detik
         ]);
     }
 
@@ -56,7 +57,7 @@ class AuthController extends Controller
      */
     public function me(): UserResource
     {
-        return new UserResource(auth('api')->user());
+        return new UserResource($this->guard()->user());
     }
 
     /**
@@ -65,10 +66,22 @@ class AuthController extends Controller
      */
     public function logout(): JsonResponse
     {
-        auth('api')->logout();
+        $this->guard()->logout();
 
         return response()->json([
             'message' => 'Logout berhasil. Token sudah tidak berlaku.',
         ]);
+    }
+
+    /**
+     * Guard "api" (driver jwt di config/auth.php).
+     * Tipe JWTGuard ditulis supaya editor mengenali attempt(), logout(), dan getTTL().
+     */
+    private function guard(): JWTGuard
+    {
+        /** @var JWTGuard $guard */
+        $guard = auth('api');
+
+        return $guard;
     }
 }
