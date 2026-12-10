@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +18,7 @@ class CheckRole
     {
         $user = auth('api')->user();
 
-        if (! $user || ! $user->hasRole(...$roles)) {
+        if (! $user instanceof User || ! $user->hasRole(...$roles)) {
             return response()->json([
                 'message' => 'Akses ditolak. Fitur ini hanya untuk role: ' . implode(', ', $roles) . '.',
             ], 403);
