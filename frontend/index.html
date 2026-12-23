@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlipPlay · Katalog tontonan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand" aria-label="FlipPlay, ke beranda">
+        <span class="brand-mark" aria-hidden="true"><span></span><span>▶</span></span>
+        FlipPlay
+      </a>
+
+      <nav class="nav-links" aria-label="Menu utama">
+        <a href="index.html" class="nav-link" data-page="home">Katalog</a>
+        <!-- Hanya tampil untuk role creator (diatur renderNavigation di auth.js) -->
+        <a href="studio.html" id="nav-studio" class="nav-link hidden" data-page="studio">Creator Studio</a>
+      </nav>
+
+      <div class="topbar-right">
+        <div id="user-chip" class="user-chip hidden">
+          <span id="user-avatar" class="avatar" aria-hidden="true"></span>
+          <span class="user-text">
+            <strong id="user-name"></strong>
+            <small id="user-role"></small>
+          </span>
+        </div>
+        <a id="nav-login" href="login.html" class="btn btn-plain btn-sm">Masuk</a>
+        <a id="nav-register" href="register.html" class="btn btn-primary btn-sm">Daftar</a>
+        <button id="logout-btn" type="button" class="btn btn-sm hidden">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1 class="display riso" data-text="Balik posternya, temukan tontonanmu.">Balik posternya, temukan tontonanmu.</h1>
+        <p class="hero-sub">Setiap poster di FlipPlay bisa dibalik untuk melihat genre, episode, dan sinopsisnya. Simpan yang kamu suka ke koleksi.</p>
+        <div class="hero-actions">
+          <a href="#katalog" class="btn btn-primary">Jelajahi katalog</a>
+          <a href="register.html" class="btn guest-only">Buat akun</a>
+          <a href="studio.html" class="btn btn-pink creator-only hidden">Unggah konten baru</a>
+        </div>
+      </div>
+
+      <!-- Tiga poster dengan skor tertinggi, diisi dari API oleh home.js -->
+      <div id="hero-fan" class="hero-fan" aria-label="Poster dengan skor tertinggi">
+        <div class="fan-card sk-block"></div><div class="fan-card sk-block"></div><div class="fan-card sk-block"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Konten yang baru diunggah dari Creator Studio (index.html?new=ID) -->
+    <section id="new-media" class="section hidden" aria-labelledby="new-title">
+      <div class="section-head">
+        <div>
+          <h2 id="new-title" class="section-title display">Baru saja kamu unggah</h2>
+          <p class="section-note">Konten ini sudah tersimpan di database dan tampil di katalog.</p>
+        </div>
+      </div>
+      <div class="media-grid new-grid"></div>
+    </section>
+
+    <section id="katalog" class="section" aria-labelledby="katalog-title">
+      <div class="section-head">
+        <div>
+          <h2 id="katalog-title" class="section-title display">Katalog <span id="media-total" class="count"></span></h2>
+          <p class="section-note">Klik poster untuk membaliknya.</p>
+        </div>
+
+        <form id="filter-form" class="toolbar" role="search">
+          <div class="search-box">
+            <label class="visually-hidden" for="search">Cari judul</label>
+            <input type="search" id="search" name="search" placeholder="Cari judul">
+            <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+          </div>
+          <div class="type-tabs" role="radiogroup" aria-label="Tipe">
+            <label><input type="radio" name="type" value="" checked><span>Semua</span></label>
+            <label><input type="radio" name="type" value="TV"><span>TV</span></label>
+            <label><input type="radio" name="type" value="Movie"><span>Movie</span></label>
+            <label><input type="radio" name="type" value="OVA"><span>OVA</span></label>
+          </div>
+        </form>
+      </div>
+
+      <div id="media-status" aria-live="polite"></div>
+      <div id="media-grid" class="media-grid"></div>
+      <div id="pagination" class="pagination"></div>
+    </section>
+  </main>
+
+  <footer class="footer">FlipPlay, praktikum Pemrograman Web Modul 6. Data dari REST API Laravel.</footer>
+
+  <!-- Urutan penting: config -> api -> ui -> auth -> halaman -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

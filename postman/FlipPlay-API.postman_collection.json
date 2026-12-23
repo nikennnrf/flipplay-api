@@ -1,17 +1,20 @@
 {
   "info": {
-    "name": "FlipPlay API - Modul 4",
-    "description": "Jalankan dulu: php artisan migrate:fresh --seed lalu php artisan serve. Urutan request sudah disusun untuk Collection Runner.",
+    "name": "FlipPlay API - Modul 6",
+    "description": "Jalankan dulu: php artisan migrate:fresh --seed, php artisan storage:link, php artisan serve. Request login otomatis menyimpan token ke variabel user_token, creator_token, creator2_token.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
   },
   "item": [
     {
-      "name": "1. Media (CRUD)",
+      "name": "1. Auth (JWT)",
       "item": [
         {
-          "name": "Daftar semua media",
+          "name": "Register akun baru",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
@@ -19,6 +22,497 @@
               },
               {
                 "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pengguna Baru\",\n  \"email\": \"user{{$timestamp}}@flipplay.test\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Role default user', () => pm.expect(pm.response.json().data.role).to.eql('user'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register mencoba role creator (tetap jadi user)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Field role di body diabaikan: role tidak ada di $fillable dan tidak divalidasi RegisterRequest.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Coba Curang\",\n  \"email\": \"curang{{$timestamp}}@flipplay.test\",\n  \"password\": \"password123\",\n  \"role\": \"creator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Role tetap user', () => pm.expect(pm.response.json().data.role).to.eql('user'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[GAGAL] Register data tidak valid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"bukan-email\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[GAGAL] Register email sudah terdaftar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Niken\",\n  \"email\": \"niken@flipplay.test\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login user (Niken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"niken@flipplay.test\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('user_token', pm.response.json().token);",
+                  "pm.test('Ada token', () => pm.expect(pm.response.json().token).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login creator (FlipPlay Studio)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('creator_token', pm.response.json().token);",
+                  "pm.test('Ada token', () => pm.expect(pm.response.json().token).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login creator kedua (Studio Kedua)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator2@flipplay.test\",\n  \"password\": \"password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('creator2_token', pm.response.json().token);",
+                  "pm.test('Ada token', () => pm.expect(pm.response.json().token).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[GAGAL] Login password salah",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"niken@flipplay.test\",\n  \"password\": \"salah\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me (profil pemilik token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Email Niken', () => pm.expect(pm.response.json().data.email).to.eql('niken@flipplay.test'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[GAGAL] Me tanpa token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Katalog Publik",
+      "item": [
+        {
+          "name": "Daftar media (public)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
                 "value": "application/json"
               }
             ],
@@ -31,6 +525,9 @@
                 "media"
               ]
             },
+            "auth": {
+              "type": "noauth"
+            },
             "description": ""
           },
           "event": [
@@ -39,24 +536,19 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Ada data & pagination', () => { const j = pm.response.json(); pm.expect(j.data).to.be.an('array'); pm.expect(j.meta.total).to.be.above(0); });"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Cari media berdasarkan judul",
+          "name": "Cari media berdasarkan judul (public)",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
                 "value": "application/json"
               }
             ],
@@ -75,53 +567,8 @@
                 }
               ]
             },
-            "description": ""
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Menemukan Frieren', () => pm.expect(pm.response.json().data[0].title).to.eql('Sousou no Frieren'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Filter media (type & genre)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media?type=TV&genre=Comedy",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ],
-              "query": [
-                {
-                  "key": "type",
-                  "value": "TV"
-                },
-                {
-                  "key": "genre",
-                  "value": "Comedy"
-                }
-              ]
+            "auth": {
+              "type": "noauth"
             },
             "description": ""
           },
@@ -138,243 +585,12 @@
           ]
         },
         {
-          "name": "Tambah media baru",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Chainsaw Man\",\n  \"type\": \"TV\",\n  \"genres\": [\n    \"Action\",\n    \"Fantasy\"\n  ],\n  \"year\": 2022,\n  \"score\": 8.5,\n  \"episodes\": 12,\n  \"duration\": 24,\n  \"synopsis\": \"Denji menjadi pemburu iblis setelah menyatu dengan iblis gergaji.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
-                  "const j = pm.response.json();",
-                  "pm.collectionVariables.set('media_id', j.data.id);",
-                  "pm.test('Judul tersimpan', () => pm.expect(j.data.title).to.eql('Chainsaw Man'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[GAGAL] Tambah media judul kosong",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"\",\n  \"type\": \"TV\",\n  \"genres\": [\n    \"Action\"\n  ],\n  \"year\": 2022,\n  \"duration\": 24\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
-                  "pm.test('Ada error di title', () => pm.expect(pm.response.json().errors).to.have.property('title'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[GAGAL] Tambah media judul duplikat",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Death Note\",\n  \"type\": \"TV\",\n  \"genres\": [\n    \"Suspense\"\n  ],\n  \"year\": 2006,\n  \"duration\": 24\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
-                  "pm.test('Pesan duplikat', () => pm.expect(pm.response.json().errors.title[0]).to.include('sudah ada'));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[GAGAL] Tambah media type tidak valid",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"One Punch Man\",\n  \"type\": \"Manga\",\n  \"genres\": [\n    \"Action\"\n  ],\n  \"year\": 2015,\n  \"duration\": 24\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Detail media (yang baru dibuat)",
+          "name": "Detail media (public)",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/media/{{media_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "media",
-                "{{media_id}}"
-              ]
-            },
-            "description": ""
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Detail media + pengguna yang mengoleksi",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
                 "value": "application/json"
               }
             ],
@@ -388,7 +604,10 @@
                 "6"
               ]
             },
-            "description": "Media ID 6 = Your Name. (dikoleksi Ega dan Dina dari seeder)"
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
           },
           "event": [
             {
@@ -396,35 +615,82 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Ada collected_by', () => pm.expect(pm.response.json().data.collected_by).to.be.an('array').that.is.not.empty);"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "3. Creator Studio (role creator)",
+      "item": [
         {
-          "name": "[GAGAL] Detail media tidak ada",
+          "name": "[GAGAL] Studio tanpa token",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/media/999",
+              "raw": "{{base_url}}/studio/media",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
-                "media",
-                "999"
+                "studio",
+                "media"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[GAGAL] Studio dengan token role user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/studio/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "studio",
+                "media"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
               ]
             },
             "description": ""
@@ -435,45 +701,142 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Ubah sebagian data media",
+          "name": "Daftar konten saya",
           "request": {
-            "method": "PATCH",
+            "method": "GET",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/media/{{media_id}}",
+              "raw": "{{base_url}}/studio/media",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
-                "media",
-                "{{media_id}}"
+                "studio",
+                "media"
               ]
             },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"score\": 8.7,\n  \"episodes\": 13\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
                 }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
               }
+            }
+          ]
+        },
+        {
+          "name": "Tambah konten + upload thumbnail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/studio/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "studio",
+                "media"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Di tab Body, pilih file gambar pada field thumbnail. thumbnail_url di respons bisa dibuka di browser.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Jujutsu Kaisen",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "TV",
+                  "type": "text"
+                },
+                {
+                  "key": "genres[]",
+                  "value": "Action",
+                  "type": "text"
+                },
+                {
+                  "key": "genres[]",
+                  "value": "Fantasy",
+                  "type": "text"
+                },
+                {
+                  "key": "year",
+                  "value": "2020",
+                  "type": "text"
+                },
+                {
+                  "key": "score",
+                  "value": "8.6",
+                  "type": "text"
+                },
+                {
+                  "key": "episodes",
+                  "value": "24",
+                  "type": "text"
+                },
+                {
+                  "key": "duration",
+                  "value": "24",
+                  "type": "text"
+                },
+                {
+                  "key": "synopsis",
+                  "value": "Yuji Itadori menelan jari Sukuna dan masuk dunia penyihir jujutsu.",
+                  "type": "text"
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih file gambar (jpg/png/webp, maks 2 MB)"
+                }
+              ]
             }
           },
           "event": [
@@ -482,46 +845,75 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Skor berubah', () => pm.expect(pm.response.json().data.score).to.eql(8.7));"
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('media_id', j.data.id);",
+                  "console.log('thumbnail_url:', j.data.thumbnail_url);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[GAGAL] Ubah judul jadi judul media lain",
+          "name": "[GAGAL] Tambah konten judul kosong",
           "request": {
-            "method": "PATCH",
+            "method": "POST",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/media/{{media_id}}",
+              "raw": "{{base_url}}/studio/media",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
-                "media",
-                "{{media_id}}"
+                "studio",
+                "media"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
               ]
             },
             "description": "",
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Silver Spoon\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "TV",
+                  "type": "text"
+                },
+                {
+                  "key": "genres[]",
+                  "value": "Action",
+                  "type": "text"
+                },
+                {
+                  "key": "year",
+                  "value": "2020",
+                  "type": "text"
+                },
+                {
+                  "key": "duration",
+                  "value": "24",
+                  "type": "text"
                 }
-              }
+              ]
             }
           },
           "event": [
@@ -535,33 +927,190 @@
               }
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "2. Pengguna & Koleksi (custom action)",
-      "item": [
+        },
         {
-          "name": "Daftar pengguna",
+          "name": "[GAGAL] Tambah konten thumbnail bukan gambar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/studio/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "studio",
+                "media"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Untuk demo, ganti tipe field thumbnail ke File lalu pilih file PDF/TXT atau gambar lebih dari 2 MB.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Uji File Salah",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "TV",
+                  "type": "text"
+                },
+                {
+                  "key": "genres[]",
+                  "value": "Action",
+                  "type": "text"
+                },
+                {
+                  "key": "year",
+                  "value": "2020",
+                  "type": "text"
+                },
+                {
+                  "key": "duration",
+                  "value": "24",
+                  "type": "text"
+                },
+                {
+                  "key": "thumbnail",
+                  "value": "ini-bukan-file-gambar",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Error di thumbnail', () => pm.expect(pm.response.json().errors).to.have.property('thumbnail'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[GAGAL] Tambah konten dengan role user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/studio/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "studio",
+                "media"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Coba Dari User",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "TV",
+                  "type": "text"
+                },
+                {
+                  "key": "genres[]",
+                  "value": "Action",
+                  "type": "text"
+                },
+                {
+                  "key": "year",
+                  "value": "2020",
+                  "type": "text"
+                },
+                {
+                  "key": "duration",
+                  "value": "24",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail konten saya",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/users",
+              "raw": "{{base_url}}/studio/media/{{media_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
-                "users"
+                "studio",
+                "media",
+                "{{media_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
               ]
             },
             "description": ""
@@ -579,9 +1128,9 @@
           ]
         },
         {
-          "name": "Detail pengguna",
+          "name": "Ubah konten (JSON)",
           "request": {
-            "method": "GET",
+            "method": "PATCH",
             "header": [
               {
                 "key": "Accept",
@@ -593,55 +1142,36 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/users/{{user_id}}",
+              "raw": "{{base_url}}/studio/media/{{media_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
-                "users",
-                "{{user_id}}"
+                "studio",
+                "media",
+                "{{media_id}}"
               ]
             },
-            "description": ""
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 9.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
               }
             }
-          ]
-        },
-        {
-          "name": "Lihat koleksi pengguna",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/{{user_id}}/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "{{user_id}}",
-                "collection"
-              ]
-            },
-            "description": ""
           },
           "event": [
             {
@@ -650,14 +1180,221 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Ada daftar koleksi', () => pm.expect(pm.response.json().data.collection).to.be.an('array'));"
+                  "pm.test('Skor berubah', () => pm.expect(pm.response.json().data.score).to.eql(9.1));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Tambah media ke koleksi",
+          "name": "Ganti thumbnail (POST + _method=PATCH)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/studio/media/{{media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "studio",
+                "media",
+                "{{media_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "PHP tidak membaca file dari request PATCH form-data, jadi kirim POST dengan _method=PATCH (method spoofing Laravel).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PATCH",
+                  "type": "text"
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [],
+                  "description": "Pilih file gambar baru"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[GAGAL] Creator lain mengubah konten",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/studio/media/{{media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "studio",
+                "media",
+                "{{media_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator2_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Koleksi Pengguna (protected)",
+      "item": [
+        {
+          "name": "[GAGAL] Koleksi tanpa token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/1/collection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "1",
+                "collection"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lihat koleksi Niken",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/1/collection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "1",
+                "collection"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah konten baru ke koleksi Niken",
           "request": {
             "method": "POST",
             "header": [
@@ -671,14 +1408,24 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/users/{{user_id}}/collection",
+              "raw": "{{base_url}}/users/1/collection",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "users",
-                "{{user_id}}",
+                "1",
                 "collection"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
               ]
             },
             "description": "",
@@ -719,14 +1466,24 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/users/{{user_id}}/collection",
+              "raw": "{{base_url}}/users/1/collection",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "users",
-                "{{user_id}}",
+                "1",
                 "collection"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
               ]
             },
             "description": "",
@@ -746,15 +1503,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
-                  "pm.test('Pesan duplikat', () => pm.expect(pm.response.json().message).to.include('sudah ada'));"
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "[GAGAL] Tambah ke koleksi tanpa media_id",
+          "name": "[GAGAL] Mengubah koleksi pengguna lain",
           "request": {
             "method": "POST",
             "header": [
@@ -768,68 +1524,30 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/users/{{user_id}}/collection",
+              "raw": "{{base_url}}/users/2/collection",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "users",
-                "{{user_id}}",
+                "2",
                 "collection"
               ]
             },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
                 }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[GAGAL] Tambah ke koleksi media tidak ada",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/{{user_id}}/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "{{user_id}}",
-                "collection"
               ]
             },
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"media_id\": 999\n}",
+              "raw": "{\n  \"media_id\": {{media_id}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -843,85 +1561,42 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Tandai media sudah ditonton",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/{{user_id}}/collection/{{media_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "{{user_id}}",
-                "collection",
-                "{{media_id}}"
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"is_watched\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Hapus media dari koleksi",
+          "name": "Hapus media dari koleksi Niken",
           "request": {
             "method": "DELETE",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/users/{{user_id}}/collection/{{media_id}}",
+              "raw": "{{base_url}}/users/1/collection/{{media_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "users",
-                "{{user_id}}",
+                "1",
                 "collection",
                 "{{media_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
               ]
             },
             "description": ""
@@ -933,85 +1608,6 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[GAGAL] Hapus media yang sudah tidak ada di koleksi",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/{{user_id}}/collection/{{media_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "{{user_id}}",
-                "collection",
-                "{{media_id}}"
-              ]
-            },
-            "description": ""
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "[GAGAL] Koleksi pengguna tidak ada",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/users/999/collection",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "users",
-                "999",
-                "collection"
-              ]
-            },
-            "description": ""
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
                 ]
               }
             }
@@ -1020,30 +1616,82 @@
       ]
     },
     {
-      "name": "3. Hapus Media",
+      "name": "5. Hapus Konten & Logout",
       "item": [
         {
-          "name": "Hapus media",
+          "name": "[GAGAL] Creator lain menghapus konten",
           "request": {
             "method": "DELETE",
             "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/media/{{media_id}}",
+              "raw": "{{base_url}}/studio/media/{{media_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
+                "studio",
                 "media",
                 "{{media_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator2_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus konten",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/studio/media/{{media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "studio",
+                "media",
+                "{{media_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
               ]
             },
             "description": ""
@@ -1061,16 +1709,12 @@
           ]
         },
         {
-          "name": "[GAGAL] Detail media yang sudah dihapus",
+          "name": "[GAGAL] Detail konten yang sudah dihapus",
           "request": {
             "method": "GET",
             "header": [
               {
                 "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
                 "value": "application/json"
               }
             ],
@@ -1084,6 +1728,9 @@
                 "{{media_id}}"
               ]
             },
+            "auth": {
+              "type": "noauth"
+            },
             "description": ""
           },
           "event": [
@@ -1093,6 +1740,94 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[GAGAL] Me dengan token yang sudah logout",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
                 ]
               }
             }
@@ -1107,8 +1842,16 @@
       "value": "http://127.0.0.1:8000/api"
     },
     {
-      "key": "user_id",
-      "value": "1"
+      "key": "user_token",
+      "value": ""
+    },
+    {
+      "key": "creator_token",
+      "value": ""
+    },
+    {
+      "key": "creator2_token",
+      "value": ""
     },
     {
       "key": "media_id",
