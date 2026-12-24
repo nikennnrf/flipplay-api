@@ -6,19 +6,20 @@
   <title>FlipPlay · Katalog tontonan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
   <header class="topbar">
     <div class="topbar-inner">
       <a href="index.html" class="brand" aria-label="FlipPlay, ke beranda">
-        <span class="brand-mark" aria-hidden="true"><span></span><span>▶</span></span>
+        <span class="hanko" aria-hidden="true">フ</span>
         FlipPlay
       </a>
 
       <nav class="nav-links" aria-label="Menu utama">
         <a href="index.html" class="nav-link" data-page="home">Katalog</a>
+                <a href="collection.html" id="nav-collection" class="nav-link hidden" data-page="collection">Koleksi saya</a>
         <!-- Hanya tampil untuk role creator (diatur renderNavigation di auth.js) -->
         <a href="studio.html" id="nav-studio" class="nav-link hidden" data-page="studio">Creator Studio</a>
       </nav>
@@ -40,13 +41,15 @@
 
   <section class="hero">
     <div class="hero-inner">
+      <p class="tate hero-tate" aria-hidden="true">フリッププレイ・作品目録</p>
+
       <div>
-        <h1 class="display riso" data-text="Balik posternya, temukan tontonanmu.">Balik posternya, temukan tontonanmu.</h1>
+        <h1>Balik posternya,<br>temukan tontonanmu.</h1>
         <p class="hero-sub">Setiap poster di FlipPlay bisa dibalik untuk melihat genre, episode, dan sinopsisnya. Simpan yang kamu suka ke koleksi.</p>
         <div class="hero-actions">
           <a href="#katalog" class="btn btn-primary">Jelajahi katalog</a>
           <a href="register.html" class="btn guest-only">Buat akun</a>
-          <a href="studio.html" class="btn btn-pink creator-only hidden">Unggah konten baru</a>
+          <a href="studio.html" class="btn creator-only hidden">Unggah konten baru</a>
         </div>
       </div>
 
@@ -62,7 +65,7 @@
     <section id="new-media" class="section hidden" aria-labelledby="new-title">
       <div class="section-head">
         <div>
-          <h2 id="new-title" class="section-title display">Baru saja kamu unggah</h2>
+          <h2 id="new-title" class="section-title">Baru saja kamu unggah</h2>
           <p class="section-note">Konten ini sudah tersimpan di database dan tampil di katalog.</p>
         </div>
       </div>
@@ -72,7 +75,7 @@
     <section id="katalog" class="section" aria-labelledby="katalog-title">
       <div class="section-head">
         <div>
-          <h2 id="katalog-title" class="section-title display">Katalog <span id="media-total" class="count"></span></h2>
+          <h2 id="katalog-title" class="section-title">Katalog <span id="media-total" class="count"></span></h2>
           <p class="section-note">Klik poster untuk membaliknya.</p>
         </div>
 
@@ -83,10 +86,26 @@
             <button type="submit" class="btn btn-primary btn-sm">Cari</button>
           </div>
           <div class="type-tabs" role="radiogroup" aria-label="Tipe">
-            <label><input type="radio" name="type" value="" checked><span>Semua</span></label>
+            <label><input type="radio" name="type" value="" checked><span>Semua tipe</span></label>
             <label><input type="radio" name="type" value="TV"><span>TV</span></label>
             <label><input type="radio" name="type" value="Movie"><span>Movie</span></label>
             <label><input type="radio" name="type" value="OVA"><span>OVA</span></label>
+          </div>
+
+          <!-- Filter genre: dikirim sebagai ?genre= ke GET /api/media -->
+          <div class="genre-filter" role="radiogroup" aria-label="Genre">
+            <span class="filter-label">Genre</span>
+            <label><input type="radio" name="genre" value="" checked><span>Semua</span></label>
+            <label><input type="radio" name="genre" value="Action"><span>Action</span></label>
+            <label><input type="radio" name="genre" value="Adventure"><span>Adventure</span></label>
+            <label><input type="radio" name="genre" value="Comedy"><span>Comedy</span></label>
+            <label><input type="radio" name="genre" value="Drama"><span>Drama</span></label>
+            <label><input type="radio" name="genre" value="Fantasy"><span>Fantasy</span></label>
+            <label><input type="radio" name="genre" value="Romance"><span>Romance</span></label>
+            <label><input type="radio" name="genre" value="Sci-Fi"><span>Sci-Fi</span></label>
+            <label><input type="radio" name="genre" value="Slice of Life"><span>Slice of Life</span></label>
+            <label><input type="radio" name="genre" value="Mystery"><span>Mystery</span></label>
+            <label><input type="radio" name="genre" value="Horror"><span>Horror</span></label>
           </div>
         </form>
       </div>
@@ -104,6 +123,7 @@
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/session.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>

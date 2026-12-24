@@ -86,6 +86,7 @@ function renderNavigation() {
   const toggle = (selector, show) => document.querySelector(selector)?.classList.toggle('hidden', !show);
 
   toggle('#nav-studio', isLoggedIn && role === 'creator');
+  toggle('#nav-collection', isLoggedIn); // menu Koleksi saya untuk semua yang sudah login
   document.querySelectorAll('.creator-only').forEach((el) => el.classList.toggle('hidden', !(isLoggedIn && role === 'creator')));
   document.querySelectorAll('.guest-only').forEach((el) => el.classList.toggle('hidden', isLoggedIn));
   toggle('#user-chip', isLoggedIn);

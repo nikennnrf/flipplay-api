@@ -1,8 +1,8 @@
 // =====================================================================
 // HALAMAN UTAMA (index.html): katalog konten FlipPlay
-//   GET  /api/media?page=&search=&type=     (public)
-//   GET  /api/media/{id}                    (public, konten baru diunggah)
-//   POST /api/users/{id}/collection         (protected, wajib token)
+//   GET  /api/media?page=&search=&type=&genre=   (public)
+//   GET  /api/media/{id}                         (public, konten baru diunggah)
+//   POST /api/users/{id}/collection              (protected, wajib token)
 // =====================================================================
 
 const gridEl = document.querySelector('#media-grid');
@@ -28,8 +28,10 @@ async function loadMedia(page = 1) {
   const params = new URLSearchParams({ page });
   const search = filterForm.search.value.trim();
   const type = filterForm.querySelector('input[name="type"]:checked')?.value ?? '';
+  const genre = filterForm.querySelector('input[name="genre"]:checked')?.value ?? '';
   if (search) params.set('search', search);
   if (type) params.set('type', type);
+  if (genre) params.set('genre', genre);
 
   try {
     const [result] = await Promise.all([apiFetch(`/media?${params}`), wait(MIN_LOADING_MS)]);
@@ -39,15 +41,15 @@ async function loadMedia(page = 1) {
 
     if (items.length === 0) {
       gridEl.innerHTML = '';
-      statusEl.innerHTML = statusBox('empty', search || type
-        ? 'Tidak ada konten yang cocok dengan pencarian.'
+      statusEl.innerHTML = statusBox('empty', search || type || genre
+        ? 'Tidak ada konten yang cocok. Coba ganti tipe atau genre.'
         : 'Belum ada konten di FlipPlay.');
       return;
     }
 
     statusEl.innerHTML = '';
     gridEl.innerHTML = items.map((media) => renderMediaCard(media)).join('');
-    if (page === 1 && !search && !type) renderHeroFan(items);
+    if (page === 1 && !search && !type && !genre) renderHeroFan(items);
     renderPagination(result.meta);
   } catch (error) {
     gridEl.innerHTML = '';
@@ -85,9 +87,8 @@ function renderHeroFan(items) {
   const ordered = [top[1], top[0], top[2]].filter(Boolean);
   fanEl.innerHTML = ordered.map((media) => `
     <div class="fan-card">${posterFront(media)}</div>
-  `).join('') + (formatScore(top[0].score)
-    ? `<div class="fan-sticker"><span><strong>${formatScore(top[0].score)}</strong>skor tertinggi</span></div>`
-    : '');
+  `).join('') + `<p class="fan-caption">Skor tertinggi: <strong>${escapeHtml(top[0].title)}</strong>${
+    formatScore(top[0].score) ? ` ★ ${formatScore(top[0].score)}` : ''}</p>`;
   fanEl.dataset.filled = 'true';
 }
 
@@ -98,7 +99,7 @@ function renderPagination(meta) {
   const makeButton = (label, page, disabled) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'btn btn-ghost btn-sm';
+    button.className = 'btn btn-sm';
     button.textContent = label;
     button.disabled = disabled;
     button.addEventListener('click', () => {
@@ -190,9 +191,9 @@ filterForm.addEventListener('submit', (event) => {
   event.preventDefault();
   loadMedia(1);
 });
-// Ganti tab tipe -> langsung muat ulang
+// Ganti tipe atau genre -> katalog langsung dimuat ulang
 filterForm.addEventListener('change', (event) => {
-  if (event.target.name === 'type') loadMedia(1);
+  if (event.target.name === 'type' || event.target.name === 'genre') loadMedia(1);
 });
 
 enableFlip(gridEl);

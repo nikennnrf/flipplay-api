@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koleksi saya · FlipPlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<!-- guard-pending: isi halaman tidak terlihat sampai pengecekan login lolos -->
+<body data-page="collection" class="guard-pending">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand" aria-label="FlipPlay, ke beranda">
+        <span class="hanko" aria-hidden="true">フ</span>
+        FlipPlay
+      </a>
+
+      <nav class="nav-links" aria-label="Menu utama">
+        <a href="index.html" class="nav-link" data-page="home">Katalog</a>
+        <a href="collection.html" id="nav-collection" class="nav-link hidden" data-page="collection">Koleksi saya</a>
+        <a href="studio.html" id="nav-studio" class="nav-link hidden" data-page="studio">Creator Studio</a>
+      </nav>
+
+      <div class="topbar-right">
+        <div id="user-chip" class="user-chip hidden">
+          <span id="user-avatar" class="avatar" aria-hidden="true"></span>
+          <span class="user-text">
+            <strong id="user-name"></strong>
+            <small id="user-role"></small>
+          </span>
+        </div>
+        <a id="nav-login" href="login.html" class="btn btn-plain btn-sm hidden">Masuk</a>
+        <a id="nav-register" href="register.html" class="btn btn-primary btn-sm hidden">Daftar</a>
+        <button id="logout-btn" type="button" class="btn btn-sm hidden">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="studio-hero">
+    <div class="hero-inner">
+      <p class="tate" aria-hidden="true">私の棚</p>
+      <div>
+        <h1>Koleksi saya</h1>
+        <p class="hero-sub">Tontonan yang kamu simpan dari katalog. Tandai yang sudah selesai ditonton supaya kamu tahu apa yang tersisa.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Ringkasan progres menonton -->
+    <section class="progress-panel" aria-labelledby="progress-title">
+      <div>
+        <h2 id="progress-title" class="progress-title">Progres menonton</h2>
+        <p id="progress-text" class="progress-text">Menghitung...</p>
+      </div>
+      <div class="progress-track" role="progressbar" aria-labelledby="progress-title"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="progress-bar" class="progress-bar"></span>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="list-title">
+      <div class="section-head">
+        <div>
+          <h2 id="list-title" class="section-title">Daftar tontonan <span id="collection-count" class="count"></span></h2>
+          <p class="section-note">Klik poster untuk membalik, lalu tandai atau hapus dari koleksi.</p>
+        </div>
+
+        <div class="type-tabs" role="radiogroup" aria-label="Saring koleksi" id="watch-filter">
+          <label><input type="radio" name="watch" value="all" checked><span>Semua</span></label>
+          <label><input type="radio" name="watch" value="todo"><span>Belum ditonton</span></label>
+          <label><input type="radio" name="watch" value="done"><span>Sudah ditonton</span></label>
+        </div>
+      </div>
+
+      <div id="collection-status" aria-live="polite"></div>
+      <div id="collection-grid" class="media-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">FlipPlay, praktikum Pemrograman Web Modul 6. Data dari REST API Laravel.</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/collection.js"></script>
+</body>
+</html>
