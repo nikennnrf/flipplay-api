@@ -76,10 +76,12 @@ Jika frontend dibuka dari alamat lain, tambahkan alamat itu ke `allowed_origins`
 `config/cors.php`, lalu jalankan `php artisan config:clear`.
 
 ### 3. Postman
-Import `postman/FlipPlay-API.postman_collection.json`, lalu jalankan request dari atas ke bawah.
+Import `postman/FlipPlay-API.postman_collection.json` (versi terbaru Modul 6; file `FlipPlay-API-Modul5.postman_collection.json` adalah arsip Modul 5), lalu jalankan request dari atas ke bawah.
 Request login otomatis menyimpan token ke variabel collection.
 
 ## Fitur frontend
+
+### Fitur wajib Modul 6
 
 | Fitur | Halaman |
 |---|---|
@@ -93,6 +95,15 @@ Request login otomatis menyimpan token ke variabel collection.
 | Poster ditampilkan dari `thumbnail_url` API | `index.html`, `studio.html` |
 | 401 → kembali ke login dengan pesan sesi berakhir; 403 → pesan akses ditolak | semua halaman |
 | Logout memanggil `POST /api/auth/logout` lalu menghapus token | semua halaman |
+
+### Fitur tambahan
+
+| Fitur | Halaman | Keterangan |
+|---|---|---|
+| Filter genre | `index.html` | Pilihan genre dikirim sebagai `?genre=` ke `GET /api/media` |
+| Koleksi saya | `collection.html` | Daftar koleksi dari `GET /api/users/{id}/collection`, tandai sudah/belum ditonton (`PATCH`), hapus dari koleksi (`DELETE` + konfirmasi), filter status, dan bar progres tontonan |
+| Indikator sesi | semua halaman (saat login) | Membaca `exp` dari payload JWT dan menampilkan sisa waktu sesi; peringatan saat kurang dari 5 menit; otomatis kembali ke login saat token kedaluwarsa |
+| Cek file sebelum upload | `studio.html` | Menolak file selain JPG/PNG/WEBP atau lebih dari 2 MB sebelum dikirim ke server (validasi utama tetap di backend) |
 
 ## Struktur folder
 
@@ -110,17 +121,21 @@ flipplay-api/
 ├── routes/api.php            route public, auth:api, role:creator
 ├── storage/app/public/thumbnails/   file poster yang diunggah
 ├── frontend/                 FRONTEND (Modul 6)
-│   ├── index.html            halaman utama / katalog
+│   ├── index.html            halaman utama / katalog + filter genre
 │   ├── login.html, register.html
 │   ├── studio.html           Creator Studio (khusus creator)
+│   ├── collection.html       koleksi saya (khusus pengguna login)
 │   ├── css/style.css
 │   └── js/
 │       ├── config.js         API_BASE_URL (konfigurasi terpusat)
 │       ├── api.js            apiFetch, handleExpiredSession, data sesi
 │       ├── ui.js             toast, dialog konfirmasi, kartu poster flip, loading tombol, error per field
 │       ├── auth.js           register, login, logout, menu sesuai role, route guard
-│       ├── home.js           katalog, konten baru, simpan koleksi
-│       └── studio.js         tambah/ubah/hapus konten + upload poster
+│       ├── session.js        indikator sisa waktu sesi dari payload JWT
+│       ├── home.js           katalog, filter genre, konten baru, simpan koleksi
+│       ├── collection.js     daftar koleksi, tandai ditonton, hapus, progres
+│       ├── studio.js         tambah/ubah/hapus konten + upload poster
+│       └── upload-check.js   cek tipe dan ukuran file sebelum upload
 ├── docs/API.md               dokumentasi endpoint
 ├── postman/                  Postman Collection
 ├── .env.example              contoh konfigurasi (tanpa nilai rahasia)
