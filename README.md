@@ -79,6 +79,20 @@ Jika frontend dibuka dari alamat lain, tambahkan alamat itu ke `allowed_origins`
 Import `postman/FlipPlay-API.postman_collection.json` (versi terbaru Modul 6; file `FlipPlay-API-Modul5.postman_collection.json` adalah arsip Modul 5), lalu jalankan request dari atas ke bawah.
 Request login otomatis menyimpan token ke variabel collection.
 
+## Fitur backend (REST API)
+
+| Fitur | Cara menggunakan |
+|---|---|
+| Katalog media (publik) | `GET /api/media`, bisa dengan filter `?search=`, `?type=`, `?genre=`, `?page=`. Detail: `GET /api/media/{id}` |
+| Registrasi & login (JWT) | `POST /api/auth/register` (role otomatis `user`), lalu `POST /api/auth/login` untuk mendapat token |
+| Profil & logout | Kirim header `Authorization: Bearer <token>` ke `GET /api/auth/me` dan `POST /api/auth/logout`. Token yang sudah logout tidak bisa dipakai lagi |
+| Koleksi pengguna | Login dulu, lalu `GET/POST /api/users/{id}/collection`, `PATCH` untuk menandai sudah ditonton, `DELETE /api/users/{id}/collection/{media}` untuk menghapus |
+| Creator Studio | Login sebagai creator (`creator@flipplay.test`), lalu CRUD di `/api/studio/media`. Role `user` ditolak dengan 403 |
+| Upload poster | Kirim `thumbnail` (JPG/PNG/WEBP, maks. 2 MB) sebagai `multipart/form-data` ke `POST /api/studio/media`. Respons berisi `thumbnail_url` yang bisa dibuka langsung |
+| Validasi & pesan error | Isian tidak valid dibalas 422 dengan pesan per field; tanpa token 401; role tidak berhak atau bukan pemilik konten 403 |
+
+Daftar lengkap endpoint ada di [`docs/API.md`](docs/API.md) dan collection Postman di folder `postman/`.
+
 ## Fitur frontend
 
 ### Fitur wajib Modul 6
