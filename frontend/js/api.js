@@ -73,16 +73,16 @@ function handleExpiredSession() {
 // ---------------------------------------------------------------------
 // Data sesi di localStorage
 // ---------------------------------------------------------------------
-function saveSession({ token, role, name, id }) {
-  localStorage.setItem('token', token);
-  localStorage.setItem('userRole', role);
-  localStorage.setItem('userName', name);
-  localStorage.setItem('userId', id);
-}
+    function saveSession({ token, role, name, id }) {
+    localStorage.setItem('token', token);
+    localStorage.setItem('userRole', role);
+    localStorage.setItem('userName', name);
+    localStorage.setItem('userId', id);
+    }
 
-function clearSession() {
-  ['token', 'userRole', 'userName', 'userId'].forEach((key) => localStorage.removeItem(key));
-}
+    function clearSession() {
+    ['token', 'userRole', 'userName', 'userId'].forEach((key) => localStorage.removeItem(key));
+    }
 
 function getSession() {
   return {

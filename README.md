@@ -169,3 +169,74 @@ Panduan demo langkah demi langkah: [`docs/DEMO-MODUL6.md`](docs/DEMO-MODUL6.md).
   sebenarnya ada di backend (`auth:api` dan `role:creator`).
 - Token disimpan di `localStorage`. Untuk mencegah XSS, semua teks dari API ditampilkan lewat
   `escapeHtml()` sebelum masuk ke `innerHTML`.
+
+## Fitur UAP: Review
+
+Fitur Review memungkinkan pengguna memberikan, membaca, mengubah, dan menghapus ulasan terhadap media di katalog FlipPlay. Fitur ini terintegrasi penuh antara frontend (`reviews.html`) dan REST API Laravel, dengan data disimpan di tabel baru `reviews`.
+
+### Kebutuhan yang diimplementasikan
+
+| Kebutuhan | Implementasi |
+|---|---|
+| Memberi review | Pengguna yang login memilih media dan menulis ulasan |
+| Melihat review | Semua ulasan suatu media tampil beserta nama pemberi ulasan, tanpa perlu login |
+| Mengubah review | Pemilik dapat memperbarui ulasannya lewat tombol **Ubah** |
+| Menghapus review | Pemilik dapat menghapus ulasannya lewat tombol **Hapus** (dengan konfirmasi) |
+
+### Aturan bisnis
+
+- Isi review wajib 10–500 karakter.
+- Satu pengguna hanya boleh memiliki satu review per media.
+- Review kosong, berisi spasi saja, atau duplikat ditolak (422).
+- Semua pengguna dapat melihat review, tetapi hanya pemilik yang dapat mengubah dan menghapusnya (selain itu 403).
+
+### Endpoint
+
+| Method | Endpoint | Auth | Keterangan |
+|---|---|---|---|
+| GET | `/api/media/{media}/reviews` | Tidak | Daftar review suatu media beserta nama pemberi ulasan |
+| POST | `/api/reviews` | Ya | Tambah review. Body: `media_id`, `content` |
+| PATCH | `/api/reviews/{review}` | Ya (pemilik) | Ubah isi review. Body: `content` |
+| DELETE | `/api/reviews/{review}` | Ya (pemilik) | Hapus review |
+
+### Struktur data (tabel `reviews`)
+
+| Kolom | Keterangan |
+|---|---|
+| `id` | ID review |
+| `user_id` | Foreign key ke `users`, diambil dari pengguna yang sedang login |
+| `media_id` | Foreign key ke `media` |
+| `content` | Isi review |
+| `created_at`, `updated_at` | Waktu dibuat dan diubah |
+
+Pasangan `user_id` + `media_id` dibuat **unique** sebagai pengaman di database.
+
+### File yang ditambahkan / diubah
+
+- `database/migrations/2026_12_31_000001_create_reviews_table.php`
+- `app/Models/Review.php`
+- `app/Http/Requests/StoreReviewRequest.php`, `UpdateReviewRequest.php` (validasi panjang dan isi di backend)
+- `app/Http/Resources/ReviewResource.php`
+- `app/Http/Controllers/ReviewController.php`
+- `routes/api.php` (route review)
+- `frontend/reviews.html`, `frontend/js/reviews.js`
+- `frontend/index.html` (menu Review)
+- `postman/FlipPlay-UAP-Review.postman_collection.json`
+
+### Cara menggunakan
+
+1. Jalankan `php artisan migrate` untuk membuat tabel `reviews`.
+2. Jalankan backend (`php artisan serve`) dan frontend (Live Server).
+3. Buka menu **Review**, lalu pilih media pada dropdown untuk melihat ulasan.
+4. Login (misalnya `niken@flipplay.test` / `password`), tulis ulasan, lalu klik **Kirim review**.
+5. Gunakan tombol **Ubah** atau **Hapus** pada ulasan milikmu.
+
+### Pengujian API
+
+Import `postman/FlipPlay-UAP-Review.postman_collection.json` ke Postman, lalu jalankan request dari atas ke bawah (18 request, mencakup skenario berhasil dan gagal: 401, 403, 404, 422). Request terakhir menghapus review sehingga collection dapat dijalankan ulang.
+
+## Bagian yang belum selesai / kendala
+
+Tidak ada. Seluruh kebutuhan fitur dan aturan bisnis Review telah berjalan.
+
+Catatan: collection Postman Modul 4 (`POST /api/media`) sudah tidak sesuai sejak Modul 5, karena penambahan media dipindahkan ke Creator Studio (`POST /api/studio/media`).

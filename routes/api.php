@@ -6,6 +6,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\StudioMediaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ReviewController;
 
 /*
 | Semua route di file ini otomatis berawalan /api.
@@ -26,12 +27,19 @@ Route::prefix('auth')->controller(AuthController::class)->group(function () {
 Route::apiResource('media', MediaController::class)
     ->only(['index', 'show'])
     ->parameters(['media' => 'media']);
+// Review: semua orang boleh melihat
+Route::get('media/{media}/reviews', [ReviewController::class, 'index']);
 
 // ================================================================
 // PROTECTED ROUTE: wajib login (token JWT di header Authorization)
 // Tanpa token / token tidak valid / token sudah logout -> 401
 // ================================================================
 Route::middleware('auth:api')->group(function () {
+
+    // Review: wajib login (identitas dari token)
+    Route::post('reviews', [ReviewController::class, 'store']);
+    Route::patch('reviews/{review}', [ReviewController::class, 'update']);
+    Route::delete('reviews/{review}', [ReviewController::class, 'destroy']);
 
     // Profil & logout
     Route::prefix('auth')->controller(AuthController::class)->group(function () {

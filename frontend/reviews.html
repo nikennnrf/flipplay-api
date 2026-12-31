@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review · FlipPlay</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .review-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+    .review-item { padding: 18px 20px; margin-bottom: 16px; background: var(--card); border: var(--stroke); border-radius: var(--radius); box-shadow: var(--pop); }
+    .review-item.mine { background: var(--sun-soft); }
+    .review-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-3); }
+    .review-meta strong { color: var(--ink); font-size: 15px; }
+    .review-content { margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+    .review-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .char-count { font-size: 13px; color: var(--ink-3); text-align: right; }
+    @media (max-width: 860px) { .review-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="reviews">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand" aria-label="FlipPlay, ke beranda">
+        <span class="hanko" aria-hidden="true">フ</span>
+        FlipPlay
+      </a>
+      <nav class="nav-links" aria-label="Menu utama">
+        <a href="index.html" class="nav-link" data-page="home">Katalog</a>
+        <a href="reviews.html" class="nav-link active" data-page="reviews">Review</a>
+        <a href="collection.html" id="nav-collection" class="nav-link hidden" data-page="collection">Koleksi saya</a>
+        <a href="studio.html" id="nav-studio" class="nav-link hidden" data-page="studio">Creator Studio</a>
+      </nav>
+      <div class="topbar-right">
+        <div id="user-chip" class="user-chip hidden">
+          <span id="user-avatar" class="avatar" aria-hidden="true"></span>
+          <span class="user-text"><strong id="user-name"></strong><small id="user-role"></small></span>
+        </div>
+        <a id="nav-login" href="login.html" class="btn btn-plain btn-sm hidden">Masuk</a>
+        <a id="nav-register" href="register.html" class="btn btn-primary btn-sm hidden">Daftar</a>
+        <button id="logout-btn" type="button" class="btn btn-sm hidden">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-head">
+      <div>
+        <h1 class="section-title">Review tontonan</h1>
+        <p class="section-note">Pilih media, baca ulasan penonton lain, lalu tulis ulasanmu.</p>
+      </div>
+      <div class="field" style="margin:0; min-width:260px;">
+        <label for="media-select">Media</label>
+        <select id="media-select"><option value="">Memuat media...</option></select>
+      </div>
+    </div>
+
+    <div class="review-layout">
+      <!-- FORM REVIEW -->
+      <section class="sheet">
+        <h2 id="form-title">Tulis review</h2>
+        <p id="login-hint" class="sheet-note hidden">Kamu perlu <a href="login.html">masuk</a> untuk menulis review.</p>
+        <p id="own-hint" class="sheet-note hidden">Kamu sudah punya review untuk media ini. Gunakan tombol <strong>Ubah</strong> atau <strong>Hapus</strong> pada review-mu.</p>
+
+        <form id="review-form" novalidate>
+          <div class="field" data-field="media_id">
+            <small class="field-error" id="error-media_id"></small>
+          </div>
+          <div class="field" data-field="content">
+            <label for="content">Isi review</label>
+            <textarea id="content" name="content" rows="5" placeholder="Minimal 10 karakter, maksimal 500 karakter"></textarea>
+            <div class="char-count"><span id="char-count">0</span> / 500</div>
+            <small class="field-error" id="error-content"></small>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="submit" id="submit-btn" class="btn btn-primary">Kirim review</button>
+            <button type="button" id="cancel-edit" class="btn hidden">Batal mengubah</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- DAFTAR REVIEW -->
+      <section>
+        <h2 style="margin-bottom:16px;">Ulasan <span id="review-count" class="count"></span></h2>
+        <div id="review-status" aria-live="polite"></div>
+        <div id="review-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">FlipPlay, fitur Review (UAP). Data dari REST API Laravel.</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/reviews.js"></script>
+</body>
+</html>

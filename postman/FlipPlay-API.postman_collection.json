@@ -1,4 +1,4 @@
-{
+    {
   "info": {
     "name": "FlipPlay API - Modul 6",
     "description": "Jalankan dulu: php artisan migrate:fresh --seed, php artisan storage:link, php artisan serve. Request login otomatis menyimpan token ke variabel user_token, creator_token, creator2_token.",
